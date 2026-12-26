@@ -34,7 +34,16 @@ fn make_block_texture(base: Color, seed: u32) -> Texture2D {
     for y in 0..16_u32 {
         for x in 0..16_u32 {
             let n = (x * 37 + y * 73 + seed * 19 + x * y * 11) % 29;
-            let delta = (n as f32 - 14.0) / 255.0;
+            let pattern = match seed {
+                1 => if n % 7 == 0 { 0.13 } else if n % 5 == 0 { -0.07 } else { 0.0 },
+                2 => if n % 4 == 0 { -0.10 } else { 0.025 },
+                3 => if (x / 4 + y / 4) % 2 == 0 { 0.045 } else { -0.045 },
+                4 => if n % 6 == 0 { 0.12 } else { -0.025 },
+                5 => if x % 4 == 0 { -0.13 } else { 0.015 },
+                6 => if n % 3 == 0 { 0.09 } else { -0.035 },
+                _ => 0.0,
+            };
+            let delta = (n as f32 - 14.0) / 900.0 + pattern;
             image.set_pixel(x, y, Color::new(
                 (base.r + delta).clamp(0.0, 1.0),
                 (base.g + delta).clamp(0.0, 1.0),
@@ -86,7 +95,9 @@ impl Game {
                     for dx in -2_i32..=2 {
                         for dz in -2_i32..=2 {
                             for dy in 3_i32..=5 {
-                                if dx.abs() + dz.abs() + (dy - 4).abs() <= 4 {
+                                let canopy = (dx * dx + dz * dz) as f32 / 5.0
+                                    + ((dy - 4) * (dy - 4)) as f32 / 2.4;
+                                if canopy <= 2.35 {
                                     let p = (x + dx, h + dy, z + dz);
                                     blocks.entry(p).or_insert(Block::Leaves);
                                 }
