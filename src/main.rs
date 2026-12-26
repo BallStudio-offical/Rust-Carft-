@@ -157,7 +157,7 @@ impl Game {
         let target = eye + self.forward();
         set_camera(&Camera3D {
             position: eye, target, up: vec3(0.0, 1.0, 0.0),
-            fovy: 72.0_f32.to_radians(), near: 0.05, far: 180.0,
+            fovy: 72.0_f32.to_radians(), z_near: 0.05, z_far: 180.0,
             ..Default::default()
         });
 
@@ -177,7 +177,7 @@ impl Game {
             let base = b.color();
             let color = Color::new(base.r * shade, base.g * shade, base.b * shade, base.a);
             draw_cube(c, vec3(BLOCK, BLOCK, BLOCK), None, color);
-            draw_cube_wires(c, vec3(BLOCK, BLOCK, BLOCK), BLACK.alpha(0.055));
+            draw_cube_wires(c, vec3(BLOCK, BLOCK, BLOCK), BLACK.with_alpha(0.055));
         }
         set_default_camera();
     }
@@ -206,7 +206,7 @@ impl Game {
         draw_text("WASD move  |  SPACE jump  |  LMB mine  |  RMB place  |  ESC mouse",
             16.0, h - 14.0, 17.0, WHITE);
         if !self.mouse_locked {
-            draw_rectangle(w * 0.5 - 190.0, h * 0.5 + 35.0, 380.0, 44.0, BLACK.alpha(0.72));
+            draw_rectangle(w * 0.5 - 190.0, h * 0.5 + 35.0, 380.0, 44.0, BLACK.with_alpha(0.72));
             draw_text("CLICK GAME TO CAPTURE MOUSE  •  ESC TO RELEASE",
                 w * 0.5 - 174.0, h * 0.5 + 63.0, 18.0, WHITE);
         }
