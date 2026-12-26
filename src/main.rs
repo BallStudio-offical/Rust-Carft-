@@ -20,6 +20,30 @@ impl Block {
             Block::Water => Color::from_rgba(42, 119, 190, 170),
         }
     }
+    fn texture_index(self) -> usize {
+        match self {
+            Block::Grass => 0, Block::Dirt => 1, Block::Stone => 2,
+            Block::Sand => 3, Block::Wood => 4, Block::Leaves => 5,
+            Block::Water => 6,
+        }
+    }
+}
+
+fn make_block_texture(base: Color, seed: u32) -> Texture2D {
+    let mut image = Image::gen_image_color(16, 16, base);
+    for y in 0..16_u32 {
+        for x in 0..16_u32 {
+            let n = (x * 37 + y * 73 + seed * 19 + x * y * 11) % 29;
+            let delta = (n as f32 - 14.0) / 255.0;
+            image.set_pixel(x, y, Color::new(
+                (base.r + delta).clamp(0.0, 1.0),
+                (base.g + delta).clamp(0.0, 1.0),
+                (base.b + delta).clamp(0.0, 1.0), base.a));
+        }
+    }
+    let texture = Texture2D::from_image(&image);
+    texture.set_filter(FilterMode::Nearest);
+    texture
 }
 
 type Pos = (i32, i32, i32);
@@ -34,6 +58,7 @@ struct Game {
     on_ground: bool,
     mouse_locked: bool,
     day: f32,
+    textures: [Texture2D; 7],
 }
 
 fn height(noise: &Perlin, x: i32, z: i32) -> i32 {
@@ -71,11 +96,20 @@ impl Game {
                 }
             }
         }
+        let textures = [
+            make_block_texture(Color::from_rgba(91, 166, 66, 255), 1),
+            make_block_texture(Color::from_rgba(126, 83, 52, 255), 2),
+            make_block_texture(Color::from_rgba(126, 132, 140, 255), 3),
+            make_block_texture(Color::from_rgba(218, 198, 137, 255), 4),
+            make_block_texture(Color::from_rgba(133, 91, 51, 255), 5),
+            make_block_texture(Color::from_rgba(48, 132, 61, 255), 6),
+            make_block_texture(Color::from_rgba(43, 126, 204, 190), 7),
+        ];
         Self {
             blocks, selected: 0,
             player: vec3(0.0, 13.0, 0.0), velocity_y: 0.0,
             yaw: 0.0, pitch: 0.0, on_ground: false,
-            mouse_locked: false, day: 0.0,
+            mouse_locked: false, day: 0.0, textures,
         }
     }
 
@@ -183,7 +217,8 @@ impl Game {
             let shade = 0.82 + ((p.0 * 13 + p.2 * 7).rem_euclid(11) as f32) * 0.018;
             let base = b.color();
             let color = Color::new(base.r * shade, base.g * shade, base.b * shade, base.a);
-            draw_cube(c, vec3(BLOCK, BLOCK, BLOCK), None, color);
+            let texture = &self.textures[b.texture_index()];
+            draw_cube(c, vec3(BLOCK, BLOCK, BLOCK), Some(texture), color);
         }
         set_default_camera();
     }
