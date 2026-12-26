@@ -165,7 +165,14 @@ impl Game {
         let mut visible: Vec<(f32, Pos, Block)> = self.blocks.iter()
             .filter_map(|(p, b)| {
                 let dx = p.0 - center.0; let dz = p.2 - center.1;
-                if dx.abs() > 23 || dz.abs() > 23 { return None; }
+                if dx.abs() > 12 || dz.abs() > 12 { return None; }
+                // Пропускаем кубы, полностью закрытые соседними блоками.
+                let (x, y, z) = *p;
+                let exposed =
+                    !self.block_at((x + 1, y, z)) || !self.block_at((x - 1, y, z)) ||
+                    !self.block_at((x, y + 1, z)) || !self.block_at((x, y - 1, z)) ||
+                    !self.block_at((x, y, z + 1)) || !self.block_at((x, y, z - 1));
+                if !exposed { return None; }
                 let d = (dx * dx + dz * dz) as f32;
                 Some((d, *p, *b))
             }).collect();
@@ -177,7 +184,6 @@ impl Game {
             let base = b.color();
             let color = Color::new(base.r * shade, base.g * shade, base.b * shade, base.a);
             draw_cube(c, vec3(BLOCK, BLOCK, BLOCK), None, color);
-            draw_cube_wires(c, vec3(BLOCK, BLOCK, BLOCK), BLACK.with_alpha(0.055));
         }
         set_default_camera();
     }
