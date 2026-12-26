@@ -106,12 +106,12 @@ impl Game {
         if self.mouse_locked {
             let md = mouse_delta_position();
             self.yaw += md.x * 2.8;
-            self.pitch = (self.pitch - md.y * 2.8).clamp(-1.48, 1.48);
+            self.pitch = (self.pitch + md.y * 2.8).clamp(-1.48, 1.48);
         }
 
         let mut wish = Vec3::ZERO;
         let f = vec3(self.yaw.sin(), 0.0, self.yaw.cos());
-        let r = vec3(f.z, 0.0, -f.x);
+        let r = vec3(-f.z, 0.0, f.x);
         if is_key_down(KeyCode::W) { wish += f; }
         if is_key_down(KeyCode::S) { wish -= f; }
         if is_key_down(KeyCode::D) { wish += r; }
